@@ -1,18 +1,25 @@
 const container = document.getElementById("characters");
-const input = document.getElementById("searchInput");
+const searchInput = document.getElementById("searchInput");
 
-async function fetchCharacters(name = "") {
+const modal = document.getElementById("modal");
+const closeModal = document.getElementById("closeModal");
+
+async function fetchApi(name = "") {
   const url = name
     ? `https://rickandmortyapi.com/api/character/?name=${name}`
     : `https://rickandmortyapi.com/api/character`;
 
-  const response = await fetch(url);
-  const data = await response.json();
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
 
-  renderCharacters(data.results);
+    showCharacters(data.results);
+  } catch (error) {
+    container.innerHTML = "<p>Personagem não encontrado</p>";
+  }
 }
 
-function renderCharacters(characters) {
+function showCharacters(characters) {
   container.innerHTML = "";
 
   characters.forEach((character) => {
@@ -20,19 +27,53 @@ function renderCharacters(characters) {
     card.classList.add("card");
 
     card.innerHTML = `
-      <img src="${character.image}" />
+      <img src="${character.image}">
       <div class="card-body">
         <h3>${character.name}</h3>
         <p class="status">${character.status} - ${character.species}</p>
       </div>
     `;
 
+    card.addEventListener("click", () => openModal(character));
+
     container.appendChild(card);
   });
 }
 
-input.addEventListener("keyup", (e) => {
-  fetchCharacters(e.target.value);
+function openModal(character) {
+  document.getElementById("modalImage").src = character.image;
+  document.getElementById("modalName").textContent = character.name;
+
+  document.getElementById("modalStatus").textContent =
+    "Status: " + character.status;
+
+  document.getElementById("modalSpecies").textContent =
+    "Species: " + character.species;
+
+  document.getElementById("modalGender").textContent =
+    "Gender: " + character.gender;
+
+  document.getElementById("modalOrigin").textContent =
+    "Origin: " + character.origin.name;
+
+  document.getElementById("modalEpisodes").textContent =
+    "Episodes: " + character.episode.length;
+
+  modal.style.display = "flex";
+}
+
+closeModal.onclick = () => {
+  modal.style.display = "none";
+};
+
+window.onclick = (e) => {
+  if (e.target === modal) {
+    modal.style.display = "none";
+  }
+};
+
+searchInput.addEventListener("keyup", (e) => {
+  fetchApi(e.target.value);
 });
 
-fetchCharacters();
+fetchApi();
